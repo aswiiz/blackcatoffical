@@ -2815,7 +2815,7 @@ async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False, excl
                         await hehe.delete()
                         await message.delete()
                 except KeyError:
-                    await save_group_settings(message.chat.id, 'auto_delete', True)
+                    await save_group_settings(message.chat.id, 'auto_delete', AUTO_DELETE)
                     await asyncio.sleep(300)
                     await hehe.delete()
                     await message.delete()
@@ -2830,7 +2830,7 @@ async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False, excl
                         await hmm.delete()
                         await message.delete()
                 except KeyError:
-                    await save_group_settings(message.chat.id, 'auto_delete', True)
+                    await save_group_settings(message.chat.id, 'auto_delete', AUTO_DELETE)
                     await asyncio.sleep(300)
                     await hmm.delete()
                     await message.delete()
@@ -2843,7 +2843,7 @@ async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False, excl
                         await fek.delete()
                         await message.delete()
                 except KeyError:
-                    await save_group_settings(message.chat.id, 'auto_delete', True)
+                    await save_group_settings(message.chat.id, 'auto_delete', AUTO_DELETE)
                     await asyncio.sleep(300)
                     await fek.delete()
                     await message.delete()
@@ -2856,7 +2856,7 @@ async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False, excl
                     await fuk.delete()
                     await message.delete()
             except KeyError:
-                await save_group_settings(message.chat.id, 'auto_delete', True)
+                await save_group_settings(message.chat.id, 'auto_delete', AUTO_DELETE)
                 await asyncio.sleep(300)
                 await fuk.delete()
                 await message.delete()
@@ -3001,7 +3001,7 @@ async def advantage_spell_chok(client, name, msg, reply_msg, vj_search):
                 await spell_check_del.delete()
         except KeyError:
             grpid = await active_connection(str(msg.from_user.id))
-            await save_group_settings(grpid, 'auto_delete', True)
+            await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
             settings = await get_settings(msg.chat.id)
             if settings['auto_delete']:
                 await asyncio.sleep(600)
@@ -3042,7 +3042,7 @@ async def manual_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await joelkb.delete()
@@ -3053,7 +3053,7 @@ async def manual_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await asyncio.sleep(600)
@@ -3087,7 +3087,7 @@ async def manual_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await joelkb.delete()
@@ -3098,7 +3098,7 @@ async def manual_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await asyncio.sleep(600)
@@ -3136,7 +3136,7 @@ async def manual_filters(client, message, text=False):
                                         await joelkb.delete()
                                 except KeyError:
                                     grpid = await active_connection(str(message.from_user.id))
-                                    await save_group_settings(grpid, 'auto_delete', True)
+                                    await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                     settings = await get_settings(message.chat.id)
                                     if settings['auto_delete']:
                                         await joelkb.delete()
@@ -3147,7 +3147,7 @@ async def manual_filters(client, message, text=False):
                                         await joelkb.delete()
                                 except KeyError:
                                     grpid = await active_connection(str(message.from_user.id))
-                                    await save_group_settings(grpid, 'auto_delete', True)
+                                    await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                     settings = await get_settings(message.chat.id)
                                     if settings['auto_delete']:
                                         await asyncio.sleep(600)
@@ -3178,7 +3178,7 @@ async def manual_filters(client, message, text=False):
                                         await joelkb.delete()
                                 except KeyError:
                                     grpid = await active_connection(str(message.from_user.id))
-                                    await save_group_settings(grpid, 'auto_delete', True)
+                                    await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                     settings = await get_settings(message.chat.id)
                                     if settings['auto_delete']:
                                         await joelkb.delete()
@@ -3189,7 +3189,7 @@ async def manual_filters(client, message, text=False):
                                         await joelkb.delete()
                                 except KeyError:
                                     grpid = await active_connection(str(message.from_user.id))
-                                    await save_group_settings(grpid, 'auto_delete', True)
+                                    await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                     settings = await get_settings(message.chat.id)
                                     if settings['auto_delete']:
                                         await asyncio.sleep(600)
@@ -3246,7 +3246,7 @@ async def global_filters(client, message, text=False):
                                                 await joelkb.delete()
                                         except KeyError:
                                             grpid = await active_connection(str(message.from_user.id))
-                                            await save_group_settings(grpid, 'auto_delete', True)
+                                            await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                             settings = await get_settings(message.chat.id)
                                             if settings['auto_delete']:
                                                 await joelkb.delete()
@@ -3257,7 +3257,7 @@ async def global_filters(client, message, text=False):
                                                 await joelkb.delete()
                                         except KeyError:
                                             grpid = await active_connection(str(message.from_user.id))
-                                            await save_group_settings(grpid, 'auto_delete', True)
+                                            await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                             settings = await get_settings(message.chat.id)
                                             if settings['auto_delete']:
                                                 await asyncio.sleep(600)
@@ -3276,7 +3276,7 @@ async def global_filters(client, message, text=False):
                                         await joelkb.delete()
                                 except KeyError:
                                     grpid = await active_connection(str(message.from_user.id))
-                                    await save_group_settings(grpid, 'auto_delete', True)
+                                    await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                     settings = await get_settings(message.chat.id)
                                     if settings['auto_delete']:
                                         await joelkb.delete()
@@ -3303,7 +3303,7 @@ async def global_filters(client, message, text=False):
                                                 await joelkb.delete()
                                         except KeyError:
                                             grpid = await active_connection(str(message.from_user.id))
-                                            await save_group_settings(grpid, 'auto_delete', True)
+                                            await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                             settings = await get_settings(message.chat.id)
                                             if settings['auto_delete']:
                                                 await joelkb.delete()
@@ -3314,7 +3314,7 @@ async def global_filters(client, message, text=False):
                                                 await joelkb.delete()
                                         except KeyError:
                                             grpid = await active_connection(str(message.from_user.id))
-                                            await save_group_settings(grpid, 'auto_delete', True)
+                                            await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                             settings = await get_settings(message.chat.id)
                                             if settings['auto_delete']:
                                                 await asyncio.sleep(600)
@@ -3333,7 +3333,7 @@ async def global_filters(client, message, text=False):
                                         await joelkb.delete()
                                 except KeyError:
                                     grpid = await active_connection(str(message.from_user.id))
-                                    await save_group_settings(grpid, 'auto_delete', True)
+                                    await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                     settings = await get_settings(message.chat.id)
                                     if settings['auto_delete']:
                                         await joelkb.delete()
@@ -3365,7 +3365,7 @@ async def global_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await joelkb.delete()
@@ -3376,7 +3376,7 @@ async def global_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await asyncio.sleep(600)
@@ -3395,7 +3395,7 @@ async def global_filters(client, message, text=False):
                                     await joelkb.delete()
                             except KeyError:
                                 grpid = await active_connection(str(message.from_user.id))
-                                await save_group_settings(grpid, 'auto_delete', True)
+                                await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                 settings = await get_settings(message.chat.id)
                                 if settings['auto_delete']:
                                     await joelkb.delete()
@@ -3421,7 +3421,7 @@ async def global_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await joelkb.delete()
@@ -3432,7 +3432,7 @@ async def global_filters(client, message, text=False):
                                             await joelkb.delete()
                                     except KeyError:
                                         grpid = await active_connection(str(message.from_user.id))
-                                        await save_group_settings(grpid, 'auto_delete', True)
+                                        await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                         settings = await get_settings(message.chat.id)
                                         if settings['auto_delete']:
                                             await asyncio.sleep(600)
@@ -3451,7 +3451,7 @@ async def global_filters(client, message, text=False):
                                     await joelkb.delete()
                             except KeyError:
                                 grpid = await active_connection(str(message.from_user.id))
-                                await save_group_settings(grpid, 'auto_delete', True)
+                                await save_group_settings(grpid, 'auto_delete', AUTO_DELETE)
                                 settings = await get_settings(message.chat.id)
                                 if settings['auto_delete']:
                                     await joelkb.delete()

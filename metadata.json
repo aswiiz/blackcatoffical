@@ -1,0 +1,6 @@
+{
+  "name": "BLACK CAT Filter Bot & Streamer",
+  "description": "Telegram movie filter bot dashboard, file indexer, video streamer and multi-player web interface.",
+  "permissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
