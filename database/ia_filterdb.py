@@ -3,6 +3,7 @@
 # Ask Doubt on telegram edison
 
 import re, base64, json, asyncio
+from datetime import datetime, timedelta
 from struct import pack
 from pyrogram.file_id import FileId
 from pymongo import MongoClient
@@ -14,11 +15,14 @@ from info import FILE_DB_URI, SEC_FILE_DB_URI, DATABASE_NAME, COLLECTION_NAME, M
 client = motor.motor_asyncio.AsyncIOMotorClient(FILE_DB_URI)
 db = client[DATABASE_NAME]
 col = db[COLLECTION_NAME]
+ai_cache_col = db['ai_search_cache']
 
 # Second Database For File Saving
 sec_client = motor.motor_asyncio.AsyncIOMotorClient(SEC_FILE_DB_URI)
 sec_db = sec_client[DATABASE_NAME]
 sec_col = sec_db[COLLECTION_NAME]
+sec_ai_cache_col = sec_db['ai_search_cache']
+
 
 
 async def save_file(media):
@@ -264,4 +268,104 @@ async def update_last_indexed_msg_id(chat_id, msg_id):
             upsert=True
         )
     return await retry_mongo_op(_op)
+
+
+# --- AI Smart Search Caching & Multi-Query Search ---
+
+async def get_cached_ai_query(original_query: str) -> dict:
+    """Retrieve cached AI query correction from MongoDB."""
+    if not original_query:
+        return None
+    key = original_query.lower().strip()
+    try:
+        found = await ai_cache_col.find_one({'original_query_lower': key})
+        if not found and MULTIPLE_DATABASE:
+            found = await sec_ai_cache_col.find_one({'original_query_lower': key})
+        if found:
+            # Check expiry if field present
+            expires_at = found.get('expires_at')
+            if expires_at and expires_at < datetime.utcnow():
+                return None
+            return {
+                "original_query": found.get("original_query", original_query),
+                "corrected_title": found.get("corrected_title", ""),
+                "alternative_queries": found.get("alternative_queries", []),
+                "year": found.get("year"),
+                "is_movie": found.get("is_movie", True)
+            }
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"Failed to query ai_search_cache in MongoDB: {e}")
+    return None
+
+async def save_cached_ai_query(data: dict):
+    """Save an AI query correction into MongoDB cache with 7-day TTL."""
+    if not data or not data.get("original_query") or not data.get("corrected_title"):
+        return
+    key = data["original_query"].lower().strip()
+    doc = {
+        "original_query": data["original_query"],
+        "original_query_lower": key,
+        "corrected_title": data["corrected_title"],
+        "alternative_queries": data.get("alternative_queries", []),
+        "year": data.get("year"),
+        "is_movie": data.get("is_movie", True),
+        "created_at": datetime.utcnow(),
+        "expires_at": datetime.utcnow() + timedelta(days=7)
+    }
+    try:
+        await ai_cache_col.update_one(
+            {"original_query_lower": key},
+            {"$set": doc},
+            upsert=True
+        )
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"Failed to save to ai_search_cache in MongoDB: {e}")
+
+async def search_with_ai_corrections(chat_id, corrected_data: dict, max_results=10, offset=0, filter=True):
+    """
+    Search MongoDB using the AI-corrected title and its alternative keywords.
+    Reuses existing get_search_results to ensure consistent regex building and deduplication.
+    Returns (files, next_offset, total_results, matched_query)
+    """
+    if not corrected_data:
+        return [], "", 0, ""
+
+    corrected_title = corrected_data.get("corrected_title", "").strip()
+    year = corrected_data.get("year")
+    alternatives = corrected_data.get("alternative_queries", [])
+
+    candidate_queries = []
+    if corrected_title:
+        candidate_queries.append(corrected_title)
+        if year and str(year) not in corrected_title:
+            candidate_queries.append(f"{corrected_title} {year}")
+
+    for alt in alternatives:
+        if alt and alt.strip() and alt.strip().lower() not in [q.lower() for q in candidate_queries]:
+            candidate_queries.append(alt.strip())
+
+    import logging
+    logger = logging.getLogger(__name__)
+
+    # Try each candidate query in order of confidence
+    for query_term in candidate_queries:
+        try:
+            files, next_offset, total_results = await get_search_results(
+                chat_id=chat_id,
+                query=query_term,
+                max_results=max_results,
+                offset=offset,
+                filter=filter
+            )
+            if files and total_results > 0:
+                logger.info(f"AI Smart Search match found for candidate query '{query_term}' (orig: '{corrected_data.get('original_query')}'): {total_results} results")
+                return files, next_offset, total_results, query_term
+        except Exception as e:
+            logger.error(f"Error querying DB with AI alternative '{query_term}': {e}")
+            continue
+
+    return [], "", 0, ""
+
 

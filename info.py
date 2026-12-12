@@ -3,7 +3,21 @@
 # Ask Doubt on telegram edison
 
 
+import os
 import re
+
+# Load .env file if present
+if os.path.exists('.env'):
+    try:
+        with open('.env', 'r', encoding='utf-8') as _env_f:
+            for _line in _env_f:
+                _line = _line.strip()
+                if _line and not _line.startswith('#') and '=' in _line:
+                    _k, _v = _line.split('=', 1)
+                    os.environ[_k.strip()] = _v.strip().strip('"\'')
+    except Exception:
+        pass
+
 from os import environ
 from Script import script 
 
@@ -23,6 +37,8 @@ API_HASH = environ.get('API_HASH', '')
 BOT_TOKEN = environ.get('BOT_TOKEN', '')
 TMDB_API_KEY = environ.get('TMDB_API_KEY', 'd0cc5d7213353d143cb454d2b4cbaebc')
 GEMINI_API_KEY = environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
+GEMINI_TIMEOUT = int(environ.get('GEMINI_TIMEOUT', '10'))
 OPENAI_API_KEY = environ.get('OPENAI_API_KEY', '')
 AIML_API_KEY = environ.get('AIML_API_KEY', '')
 

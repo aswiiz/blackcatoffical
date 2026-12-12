@@ -14,7 +14,8 @@ from pyrogram.errors import FloodWait, UserIsBlocked, MessageNotModified, PeerId
 from pyrogram.errors.exceptions.bad_request_400 import MediaEmpty, PhotoInvalidDimensions, WebpageMediaEmpty
 from utils import get_size, is_subscribed, pub_is_subscribed, get_poster, search_gagala, temp, get_settings, save_group_settings, get_shortlink, get_tutorial, send_all, get_cap, correct_spelling_with_gemini
 from database.users_chats_db import db
-from database.ia_filterdb import get_file_details, get_search_results, get_bad_files
+from database.ia_filterdb import get_file_details, get_search_results, get_bad_files, get_cached_ai_query, save_cached_ai_query, search_with_ai_corrections
+from TechVJ.util.ai_search import ai_search
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.ERROR)
@@ -851,7 +852,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
         await query.answer(f"Hey {query.from_user.first_name}, All files on this page has been sent successfully to your PM !", show_alert=True)
 
 
-async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False):
+async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False, ai_corrected_notice=None):
     curr_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
     if not spoll:
         message = msg
@@ -876,6 +877,39 @@ async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False):
             search = search.replace(".", "")
             files, offset, total_results = await get_search_results(message.chat.id ,search, offset=0, filter=True)
             settings = await get_settings(message.chat.id)
+            if not files and AI_SPELL_CHECK and ai_search:
+                cached_correction = await get_cached_ai_query(name)
+                ai_correction = cached_correction
+
+                if not ai_correction:
+                    try:
+                        await reply_msg.edit_text("<b><i>I Am Trying To Find Your Movie Using AI Smart Search... 🤖</i></b>")
+                    except Exception:
+                        pass
+                    user_id = message.from_user.id if message.from_user else 0
+                    ai_correction = await ai_search.correct_movie_query(name, user_id=user_id)
+                    if ai_correction:
+                        await save_cached_ai_query(ai_correction)
+
+                if ai_correction:
+                    ai_files, ai_offset, ai_total, matched_term = await search_with_ai_corrections(
+                        message.chat.id, ai_correction, offset=0, filter=True
+                    )
+                    if ai_files and ai_total > 0:
+                        corrected_title = ai_correction.get("corrected_title", matched_term)
+                        year_str = f" ({ai_correction['year']})" if ai_correction.get("year") else ""
+                        notice = f"✨ <b>AI corrected your search to:</b> <i>{corrected_title}{year_str}</i>"
+                        try:
+                            await reply_msg.edit_text(f"{notice} 🎯")
+                            await asyncio.sleep(1)
+                        except Exception:
+                            pass
+                        return await auto_filter(
+                            client, corrected_title, msg, reply_msg, False,
+                            spoll=(corrected_title, ai_files, ai_offset, ai_total),
+                            ai_corrected_notice=notice
+                        )
+
             if not files:
                 return await advantage_spell_chok(client, name, msg, reply_msg, ai_search)
         else:
@@ -962,6 +996,10 @@ async def auto_filter(client, name, msg, reply_msg, ai_search, spoll=False):
         temp.IMDB_CAP[message.from_user.id] = cap
     else:
         cap = f"<b>Tʜᴇ Rᴇꜱᴜʟᴛꜱ Fᴏʀ ☞ {search}\n\nRᴇǫᴜᴇsᴛᴇᴅ Bʏ ☞ {message.from_user.mention}\n\nʀᴇsᴜʟᴛ sʜᴏᴡ ɪɴ ☞ {remaining_seconds} sᴇᴄᴏɴᴅs\n\nᴘᴏᴡᴇʀᴇᴅ ʙʏ ☞ : {message.chat.title} \n\n⚠️ ᴀꜰᴛᴇʀ 5 ᴍɪɴᴜᴛᴇꜱ ᴛʜɪꜱ ᴍᴇꜱꜱᴀɢᴇ ᴡɪʟʟ ʙᴇ ᴀᴜᴛᴏᴍᴀᴛɪᴄᴀʟʟʏ ᴅᴇʟᴇᴛᴇᴅ 🗑️\n\n</b>"
+    
+    if ai_corrected_notice:
+        cap = f"{ai_corrected_notice}\n\n" + cap
+
     if imdb and imdb.get('poster'):
         try:
             hehe = await message.reply_photo(photo=imdb.get('poster'), caption=cap, reply_markup=InlineKeyboardMarkup(btn))
@@ -1005,14 +1043,34 @@ async def advantage_spell_chok(client, name, msg, reply_msg, vj_search):
         "", msg.text, flags=re.IGNORECASE)  # plis contribute some common words
     query = query.strip() + " movie"
     if vj_search == True:
-        await reply_msg.edit_text("<b><i>I Am Trying To Find Your Movie With Your Wrong Spelling Using AI... 🤖</i></b>")
-        corrected_name = await correct_spelling_with_gemini(mv_rqst)
-        if corrected_name:
-            files, offset, total_results = await get_search_results(msg.chat.id, corrected_name, offset=0, filter=True)
-            if files:
-                await reply_msg.edit_text(f"<b><i>AI Corrected Spelling: {corrected_name} 🎯</i></b>")
-                await asyncio.sleep(1)
-                return await auto_filter(client, corrected_name, msg, reply_msg, False, spoll=(corrected_name, files, offset, total_results))
+        try:
+            await reply_msg.edit_text("<b><i>I Am Trying To Find Your Movie With Your Wrong Spelling Using AI... 🤖</i></b>")
+        except Exception:
+            pass
+        cached_correction = await get_cached_ai_query(mv_rqst)
+        ai_correction = cached_correction or await ai_search.correct_movie_query(mv_rqst, user_id=reqstr_id)
+        if ai_correction and not cached_correction:
+            await save_cached_ai_query(ai_correction)
+
+        if ai_correction:
+            ai_files, ai_offset, ai_total, matched_term = await search_with_ai_corrections(
+                msg.chat.id, ai_correction, offset=0, filter=True
+            )
+            if ai_files and ai_total > 0:
+                corrected_title = ai_correction.get("corrected_title", matched_term)
+                year_str = f" ({ai_correction['year']})" if ai_correction.get("year") else ""
+                notice = f"✨ <b>AI corrected your search to:</b> <i>{corrected_title}{year_str}</i>"
+                try:
+                    await reply_msg.edit_text(f"{notice} 🎯")
+                    await asyncio.sleep(1)
+                except Exception:
+                    pass
+                return await auto_filter(
+                    client, corrected_title, msg, reply_msg, False,
+                    spoll=(corrected_title, ai_files, ai_offset, ai_total),
+                    ai_corrected_notice=notice
+                )
+
 
     try:
         movies = await get_poster(mv_rqst, bulk=True)
